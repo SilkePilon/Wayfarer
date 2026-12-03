@@ -25,8 +25,11 @@ serde_json = "1"
 # Archiving / export
 zip        = "2"
 
-# HTTP (sync, for elevation API – called off main thread)
-ureq       = { version = "2", features = ["json"] }
+# HTTP (sync, for elevation API – called off main thread). TLS is rustls
+# with the aws-lc-rs provider (hybrid post-quantum X25519MLKEM768 key
+# exchange); `rustls-no-provider` keeps ring out, src/http.rs sets the provider.
+ureq       = { version = "3.5", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip", "json"] }
+rustls     = { version = "0.23.46", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12", "logging"] }
 
 # Config-dir discovery
 directories = "5"

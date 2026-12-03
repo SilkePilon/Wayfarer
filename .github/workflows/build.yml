@@ -84,10 +84,12 @@ jobs:
         with:
           msystem: UCRT64
           update: true
+          # nasm: aws-lc-sys (rustls' aws-lc-rs provider) assembles its
+          # x86_64 Windows sources with NASM.
           install: >-
             mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-libadwaita
             mingw-w64-ucrt-x86_64-libshumate mingw-w64-ucrt-x86_64-rust
-            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-nasm
 
       - name: Build
         shell: msys2 {0}

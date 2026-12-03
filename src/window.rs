@@ -1178,11 +1178,12 @@ fn geocode_suggestions_setup(
     );
     let (tx, rx) = std::sync::mpsc::sync_channel::<Vec<GeoResult>>(1);
     std::thread::spawn(move || {
-        let results = ureq::get(&url)
-            .set("User-Agent", "Wayfarer/1.0")
+        let results = crate::http::agent()
+            .get(&url)
+            .header("User-Agent", "Wayfarer/1.0")
             .call()
             .ok()
-            .and_then(|resp| resp.into_json::<serde_json::Value>().ok())
+            .and_then(|mut resp| resp.body_mut().read_json::<serde_json::Value>().ok())
             .and_then(|json| {
                 json.as_array().map(|arr| {
                     arr.iter()
@@ -2651,11 +2652,12 @@ fn geocode_and_move(map: &Rc<MapView>, query: &str) {
     );
     let (tx, rx) = std::sync::mpsc::sync_channel::<Option<(f64, f64)>>(1);
     std::thread::spawn(move || {
-        let coords = ureq::get(&url)
-            .set("User-Agent", "Wayfarer/1.0")
+        let coords = crate::http::agent()
+            .get(&url)
+            .header("User-Agent", "Wayfarer/1.0")
             .call()
             .ok()
-            .and_then(|resp| resp.into_json::<serde_json::Value>().ok())
+            .and_then(|mut resp| resp.body_mut().read_json::<serde_json::Value>().ok())
             .and_then(|json| json.as_array()?.first().cloned())
             .and_then(|first| {
                 let lat = first["lat"].as_str()?.parse::<f64>().ok()?;
