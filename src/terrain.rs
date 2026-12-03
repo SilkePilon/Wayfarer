@@ -36,16 +36,14 @@ where
                 .collect();
             let body = serde_json::json!({ "locations": locations });
 
-            let resp = ureq::post(
-                "https://api.open-elevation.com/api/v1/lookup",
-            )
-            .set("Content-Type", "application/json")
-            .send_json(body);
+            let resp = crate::http::agent()
+                .post("https://api.open-elevation.com/api/v1/lookup")
+                .send_json(body);
 
             match resp {
-                Ok(r) => {
+                Ok(mut r) => {
                     let json: serde_json::Value =
-                        match r.into_json() {
+                        match r.body_mut().read_json() {
                             Ok(v) => v,
                             Err(e) => {
                                 let _ = tx.send(ElevationResult::Err(

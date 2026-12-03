@@ -2,6 +2,7 @@ mod application;
 mod config;
 mod controller;
 mod engine;
+mod http;
 mod models;
 mod terrain;
 mod widgets;
